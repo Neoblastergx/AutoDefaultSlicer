@@ -55,7 +55,8 @@ Rules that follow:
 1. A valid user selection is never overwritten during the session.
 2. If the selected value still exists after a context change, it is kept.
 3. If it disappears (an external filter removed it), the visual falls back to
-   the new Max / Min and returns to `auto`.
+   the *Default selection* rule and returns to `auto`: the new Max / Min, or
+   *All* with None, in which case the stale filter is removed.
 4. *All* survives other filters changing.
 5. With no prior state, the *Default selection* rule applies.
 6. Update → applyFilter → update loops are prevented: the filter currently in

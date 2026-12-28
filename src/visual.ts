@@ -120,7 +120,7 @@ export class Visual implements IVisual {
     private syncHost(): void {
         const keys = this.state.mode === "all" ? [] : this.state.keys;
         this.session.noteRequested(keys);
-        this.filterManager.apply(this.data.target, this.data.items, keys, this.applied.keys);
+        this.filterManager.apply(this.data.target, this.data.items, keys, this.applied);
     }
 
     // -----------------------------------------------------------------------

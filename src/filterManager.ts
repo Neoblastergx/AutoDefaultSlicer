@@ -158,14 +158,18 @@ export class FilterManager {
      * Applies (or removes) the filter for the given keys.
      * Returns true when a call was actually made.
      */
-    public apply(target: FilterTarget | null, items: SlicerItem[], keys: string[], currentKeys: string[] | null): boolean {
+    public apply(target: FilterTarget | null, items: SlicerItem[], keys: string[], applied: AppliedFilter): boolean {
         if (!target) {
             return false;
         }
         const desired = signature(keys);
-        const current = signature(currentKeys);
+        const current = signature(applied.keys);
+        // A filter whose values are all gone from the data resolves to no keys,
+        // which reads like "ALL" but still blanks every visual it reaches. With
+        // no items at all there is nothing to judge it against, so it stays.
+        const stale = applied.present && !applied.keys.length && items.length > 0;
 
-        if (desired === current) {
+        if (desired === current && !stale) {
             // Already in the right state. Clearing the guard here is what lets
             // us re-apply later if something external drops our filter.
             this.lastAppliedSignature = null;
