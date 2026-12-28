@@ -1,6 +1,6 @@
 {
   "name": "autodefaultslicer",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "description": "A native-like Power BI slicer with dynamic default selection (Max / Min / None), Single / Single-or-All / Multi modes, Sort By support, and Power BI Report Server compatibility.",
   "private": true,
   "license": "MIT",

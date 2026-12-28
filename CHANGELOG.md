@@ -8,6 +8,14 @@ Versions before 1.9.0 were development iterations that were never published;
 they are listed for completeness because the visual's version number is
 monotonic and `1.9.0` is what the first public release ships as.
 
+## [1.9.1] - 2026-12-28
+
+### Fixed
+- With *Default selection = None*, a picked value that disappeared from the data
+  (for example, "30 DEC" after switching to a year without that day) left its
+  filter in place while the control showed *All*, so the visuals went blank. The
+  stale filter is now removed.
+
 ## [1.9.0] - 2026-09-15
 
 First public release.
@@ -73,6 +81,7 @@ First public release.
 ### Added
 - Initial implementation.
 
+[1.9.1]: https://github.com/Neoblastergx/AutoDefaultSlicer/releases/tag/v1.9.1
 [1.9.0]: https://github.com/Neoblastergx/AutoDefaultSlicer/releases/tag/v1.9.0
 [1.8.0]: https://github.com/Neoblastergx/AutoDefaultSlicer/blob/main/CHANGELOG.md
 [1.7.0]: https://github.com/Neoblastergx/AutoDefaultSlicer/blob/main/CHANGELOG.md

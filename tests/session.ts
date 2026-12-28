@@ -137,7 +137,7 @@ class Instance {
     private sync(applied: AppliedFilter): void {
         const keys = this.state.mode === "all" ? [] : this.state.keys;
         this.session.noteRequested(keys);
-        this.filterManager.apply(this.target, this.items, keys, applied.keys);
+        this.filterManager.apply(this.target, this.items, keys, applied);
     }
 
     /** What the closed dropdown shows. */
@@ -366,6 +366,68 @@ section("In-session behaviour");
     const c = new Instance(report3, settings);
     c.update(YEARS);
     check("a new session goes back to the Max", c.text(), "2026");
+}
+
+section("The picked value disappears with Default selection = None");
+{
+    // A day slicer: 30 DEC exists in 2025, but 2026 only has data up to the 27th.
+    const settings = settingsWith({ selectionMode: "multi", defaultSelection: "none" });
+    const DEC_2025 = makeDataView([{ value: "01 DEC" }, { value: "27 DEC" }, { value: "30 DEC" }]);
+    const DEC_2026 = makeDataView([{ value: "01 DEC" }, { value: "27 DEC" }]);
+
+    const report = new FakeReport();
+    const a = new Instance(report, settings);
+    a.update(DEC_2025);
+    a.select([a.key("30 DEC")]);
+    a.update(DEC_2025);
+    check("the pick is applied", a.text(), "30 DEC");
+    const stale = report.filter;
+    const calls = report.applyCalls;
+
+    a.update(DEC_2026);
+    check("it falls back to Todos", a.text(), "Todos");
+    check("and the stale filter is removed", report.filter, null);
+    check("with exactly one call", report.applyCalls, calls + 1);
+
+    // The host may render again before it has dropped the filter.
+    report.filter = stale;
+    a.update(DEC_2026);
+    check("a late echo of the old filter costs no extra call", report.applyCalls, calls + 1);
+    report.filter = null;
+    a.update(DEC_2026);
+    a.update(DEC_2026);
+    check("and it settles", report.applyCalls, calls + 1);
+
+    a.update(DEC_2025);
+    check("going back does not bring the old pick back", a.text(), "Todos");
+
+    // A context with no rows at all says nothing about the pick: keep it.
+    const report2 = new FakeReport();
+    const b = new Instance(report2, settings);
+    b.update(DEC_2025);
+    b.select([b.key("30 DEC")]);
+    b.update(DEC_2025);
+    b.update(makeDataView([]));
+    check("an empty context keeps the filter", report2.filter !== null, true);
+    b.update(DEC_2025);
+    check("and the pick is back when the data is", b.text(), "30 DEC");
+
+    // Only one of the picked values disappears: the rest is still valid.
+    const report3 = new FakeReport();
+    const c = new Instance(report3, settings);
+    c.update(DEC_2025);
+    c.select([c.key("27 DEC"), c.key("30 DEC")]);
+    c.update(DEC_2025);
+    c.update(DEC_2026);
+    check("a pick that partly survives is kept", c.text(), "27 DEC");
+    check("and still filters", report3.filter !== null, true);
+
+    // The report was saved with a value that is gone by the time it is opened.
+    const report4 = new FakeReport();
+    report4.filter = stale;
+    const d = new Instance(report4, settings);
+    d.update(DEC_2026);
+    check("a stale saved filter is removed on open", report4.filter, null);
 }
 
 section("A new maximum arrives mid-session");
